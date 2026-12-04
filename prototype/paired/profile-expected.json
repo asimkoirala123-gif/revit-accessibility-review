@@ -1,0 +1,24 @@
+{
+  "fixture": {
+    "Entrance_Profile_Baseline.rvt": {
+      "dimensions": [7.5, 1100, 1650, 960, 6],
+      "rise_mm": 540,
+      "run_mm": 7200,
+      "nepal": ["Pass", "Pass", "Pass", "Pass", "Pass"],
+      "usa": ["Pass", "Pass", "Pass", "Pass", "Pass"]
+    },
+    "Entrance_Profile_Barriers.rvt": {
+      "dimensions": [10, 960, 1350, 850, 10],
+      "rise_mm": 540,
+      "run_mm": 5400,
+      "nepal": ["Fail", "Fail", "Pass", "Fail", "Pass"],
+      "usa": ["Fail", "Pass", "Fail", "Pass", "Fail"]
+    }
+  },
+  "order": ["ramp_running_slope_pct", "ramp_clear_width_mm", "top_landing_depth_mm",
+            "main_door_clear_width_mm", "threshold_height_mm"],
+  "limits": {
+    "nepal": [8.333333333333334, 1000, 1200, 900, 12],
+    "usa": [8.333333333333334, 915, 1525, 815, 6.4]
+  }
+}

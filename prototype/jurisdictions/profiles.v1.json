@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "profiles": [
+    {
+      "id": "kmc-nbc206-2024-cat2-r1", "jurisdiction": "Nepal / Kathmandu Metropolitan City", "edition": "NBC 206:2024 / KMC 2080 criteria", "status": "Draft",
+      "authority": "NBC comparison pending municipal amendments, national accessibility directive and specialist interpretation",
+      "applicability": "Confirmed Category 2 and required access scope. The current prototype supports the public health-post use.",
+      "door": {"source": "https://ebps.kathmandu.gov.np/UploadFiles/NBC206Amended.pdf", "clause": "5.2 B/C", "units": "mm", "limits": {"main": 900, "other": 800}, "exceptions": "Opening role and measurement pose require confirmation.", "evidence": "Clear leaf-to-stop geometry at a verified pose and confirmed main or other opening role."},
+      "ramp": {"source": "https://ebps.kathmandu.gov.np/UploadFiles/NBC206Amended.pdf", "clause": "5.2 A", "units": "mm and rise:going", "rise_break": 450, "ratios": [8, 12], "exceptions": "Exactly 450 mm uses the shorter-rise band. Ratio interpretation and the basis for split ramps require review.", "evidence": "Rise and horizontal going of a straight ramp flight, with confirmed applicability of the rise band."}
+    },
+    {
+      "id": "us-doj-ada-2010-r1", "jurisdiction": "United States / federal DOJ", "edition": "2010 ADA Standards for Accessible Design", "status": "Federal reference",
+      "authority": "DOJ Titles II/III. Project scope and additional state/local obligations require separate confirmation.",
+      "applicability": "Confirmed DOJ scoping and designated accessible-route components under 202/206. Manual swinging doors and straight uniform ramp runs.",
+      "door": {"source": "https://www.ada.gov/law-and-regs/design-standards/2010-stds/", "clause": "404.2.3 and Figure 404.2.3", "units": "in", "limits": {"typical": 32, "deep": 36, "depth_break": 24}, "exceptions": "Alteration latch-side stop projection and height-based projection exceptions need individual review.", "evidence": "90-degree leaf face, opposing physical stop, opening depth and confirmation of projection conditions."},
+      "ramp": {"source": "https://www.ada.gov/law-and-regs/design-standards/2010-stds/", "clause": "405.1–405.2 and Table 405.2", "units": "in and rise:going", "ratio": 12, "existing_bands": [[10, 6], [8, 3]], "exceptions": "Existing facilities with documented space constraints may use Table 405.2. Assembly seating aisle ramps meeting 405.1 are outside scope.", "evidence": "Rise and horizontal going of a straight uniform run, and documented space constraint where the exception is invoked."}
+    },
+    {
+      "id": "eng-adm-v2-2024-r1", "jurisdiction": "England", "edition": "Approved Document M Vol. 2 / 2015 with 2024 amendments", "status": "Statutory guidance",
+      "authority": "Building Regulations 2010 Schedule 1 Part M. Approved Document M is one means of demonstrating compliance.",
+      "applicability": "Confirmed non-domestic Part M scope and project adoption of this guidance. Resolve alternatives, transitions and special uses separately.",
+      "door": {"source": "https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf", "clause": "2.13(b), 3.10(b), Table 2 and Diagram 9", "units": "mm", "limits": {"straight": [800, 750], "turn_1500": [800, 750], "turn_1200": [825, 775], "external_public": [1000, 775]}, "exceptions": "Building condition and approach row must be confirmed. Sports facilities and any alternative design need specific review.", "evidence": "Stop to limiting obstruction including relevant ironmongery and confirmed Table 2 approach row."},
+      "ramp": {"source": "https://assets.publishing.service.gov.uk/media/66f6c5eec71e42688b65ee11/ADM__V2_with_2024_amendments.pdf", "clause": "1.26(b–c), Table 1 and Diagram 3; 3.53 refers internal ramps to Approved Document K", "units": "mm and rise:going", "gradient_points": [[2000, 12], [5000, 15], [10000, 20]], "tabulated_rises": [[2000, 166], [5000, 333], [10000, 500]], "max_flight_rise": 500, "exceptions": "Use only for confirmed flights governed by Table 1. Check departures and alternative access strategies separately.", "evidence": "Rise and horizontal going between landings, with a verified straight uniform walking surface."}
+    }
+  ]
+}
