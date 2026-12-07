@@ -19,7 +19,7 @@ from RevitServices.Persistence import DocumentManager
 OUT = run_jurisdiction_review(DocumentManager.Instance.CurrentDBDocument, bool(IN[0]))
 '''
 profiles = json.loads((HERE / "jurisdictions/profiles.v1.json").read_text(encoding="utf-8-sig"))
-logo = (HERE.parent / "add-in/Assets/AccessReview.512.png").read_bytes()
+logo = (HERE.parent / "add-in/Assets/AccessAbility.Mark.png").read_bytes()
 source = "PROFILE_DATA = {!r}\nREVIEW_LOGO_PNG = {!r}\n".format(profiles, b64encode(logo).decode("ascii")) + "\n\n".join(
     (HERE / name).read_text(encoding="utf-8-sig") for name in SOURCES)
 

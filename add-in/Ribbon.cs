@@ -11,15 +11,17 @@ namespace AccessibilityReview;
 
 public sealed class Ribbon : IExternalApplication
 {
+    internal const string ProductName = "AccessAbility";
+
     public Result OnStartup(UIControlledApplication app)
     {
         var assembly = typeof(Ribbon).Assembly;
-        var panel = app.CreateRibbonPanel("Access Review");
+        var panel = app.CreateRibbonPanel(ProductName);
         var button = (PushButton)panel.AddItem(new PushButtonData(
-            "AccessReview.Open", "Access\nReview", assembly.Location, typeof(ReviewCommand).FullName!));
-        button.LargeImage = RibbonImage(assembly, "AccessReview.32.png");
-        button.Image = RibbonImage(assembly, "AccessReview.16.png");
-        button.ToolTip = "Review project accessibility";
+            "AccessReview.Open", ProductName, assembly.Location, typeof(ReviewCommand).FullName!));
+        button.LargeImage = RibbonImage(assembly, "AccessAbility.32.png");
+        button.Image = RibbonImage(assembly, "AccessAbility.16.png");
+        button.ToolTip = "Screen disability access in the model";
         button.LongDescription = "Select a code profile and screen modeled door openings, ramp runs, and designated turning spaces. Review the evidence in Revit and in the exported report.";
         return Result.Succeeded;
     }
@@ -29,7 +31,7 @@ public sealed class Ribbon : IExternalApplication
     private static BitmapSource RibbonImage(Assembly assembly, string name)
     {
         using var stream = assembly.GetManifestResourceStream(name)
-            ?? throw new InvalidOperationException($"Missing Access Review icon {name}.");
+            ?? throw new InvalidOperationException($"Missing {ProductName} icon {name}.");
         var image = new BitmapImage();
         image.BeginInit();
         image.CacheOption = BitmapCacheOption.OnLoad;
@@ -48,7 +50,7 @@ public sealed class ReviewCommand : IExternalCommand
         if (command.Application.ActiveUIDocument?.Document is not { } doc ||
             doc.IsModelInCloud || !File.Exists(doc.PathName))
         {
-            TaskDialog.Show("Access Review", "Open a saved local Revit project to select a code profile.");
+            TaskDialog.Show(Ribbon.ProductName, "Open a saved local Revit project to select a code profile.");
             return Result.Cancelled;
         }
 

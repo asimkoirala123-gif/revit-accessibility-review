@@ -1,28 +1,28 @@
-# Access Review for Revit
+# AccessAbility for Revit
 
-![Access Review logo](add-in/Assets/AccessReview.32.png)
+![AccessAbility monogram](add-in/Assets/AccessAbility.Mark.png)
 
-Access Review screens door clear openings, ramp running slopes and designated circular turning spaces in Revit. It exports the findings and can create red plan and 3D review views and a Revit schedule of confirmed issues.
+AccessAbility screens door clear openings, ramp running slopes and designated circular turning spaces for disability access in Revit. It exports the findings and can create red plan and 3D review views and a Revit schedule of confirmed issues.
 
-**[Download for Revit 2020–2026](https://github.com/asimkoirala123-gif/revit-accessibility-review/releases/tag/v1.2.0)** · [Install and run](docs/USER_GUIDE.md) · [Build from source](add-in/README.md)
+**[Download for Revit 2020–2026](https://github.com/asimkoirala123-gif/revit-accessibility-review/releases/latest)** · [Install and run](docs/USER_GUIDE.md) · [Build from source](add-in/README.md) · [Download QR](docs/accessability-github-qr.png)
 
 ## Quick start
 
 1. Download the ZIP that matches your Revit year, extract it, and run `Install.ps1` in PowerShell with Revit closed.
-2. Start Revit and open a saved local project. Choose **Add-Ins → Access Review → Access Review**.
+2. Start Revit and open a saved local project. Choose **Add-Ins → AccessAbility → AccessAbility**.
 3. Select a profile, building use and work type. Choose **Run review**. Enable **Create red review views** to generate Revit views and the issue schedule alongside the reports.
 
 The installer is per Windows user. The add-in opens the review directly and bundles its Python runtime.
 
-## Access Review screenshots
+## AccessAbility screenshots
 
 **Profile setup.** Choose the code profile, confirm the project scope and select the review outputs.
 
-![Access Review profile setup with the Mobility Check logo and the 2010 ADA profile selected](docs/screenshots/profile-setup.png)
+![AccessAbility profile setup with the graphite and sage logo and the 2010 ADA profile selected](docs/screenshots/profile-setup.png)
 
 **Review results.** The dialog shows finding counts, screening score and verification coverage.
 
-![Access Review results for the clinic benchmark with two failures and 0.8 percent verification coverage](docs/screenshots/review-results.png)
+![AccessAbility results for the clinic benchmark with two failures and 0.8 percent verification coverage](docs/screenshots/review-results.png)
 
 The two dialogs were captured from the packaged WPF interface in a standalone test host. The results use the recorded clinic benchmark from Revit 2026.3.
 

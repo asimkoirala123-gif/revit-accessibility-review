@@ -243,7 +243,7 @@ def run_visual_review(doc, create_views, show_summary=False):
     else:
         guidance = "Open the Kathmandu health-post fixture or the tagged Autodesk entrance test copy."
         if show_summary:
-            MessageBox.Show(guidance, "Access Review")
+            MessageBox.Show(guidance, PRODUCT_NAME)
         return [guidance]
     report["score"] = {name: score_rows(rows) for name, rows in report["profiles"].items()}
     failures = sorted({uid for rows in report["profiles"].values() for row in rows
@@ -271,7 +271,7 @@ def run_visual_review(doc, create_views, show_summary=False):
         summary = ["{}\n  {} pass, {} fail, {} unable to verify".format(
             name, counts["Pass"], counts["Fail"], counts["Unable to verify"])
             for name, counts in report["score"].items()]
-        MessageBox.Show("\n\n".join(summary + ["Report saved to " + str(destination)]), "Access Review")
+        MessageBox.Show("\n\n".join(summary + ["Report saved to " + str(destination)]), PRODUCT_NAME)
     return [[name, count["score_pct"], count["Pass"], count["Fail"], count["Unable to verify"], count["total"]]
             for name, count in report["score"].items()] + [
                 [[row["check"], row["location"], row["result"], row["action"]]

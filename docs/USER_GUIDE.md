@@ -1,8 +1,8 @@
-# Install and use Access Review
+# Install and use AccessAbility
 
 ## Install on Windows
 
-1. Close Revit. Download the [release ZIP for your Revit year](https://github.com/asimkoirala123-gif/revit-accessibility-review/releases/tag/v1.2.0) and extract it to a writable folder.
+1. Close Revit. Download the [release ZIP for your Revit year](https://github.com/asimkoirala123-gif/revit-accessibility-review/releases/latest) and extract it to a writable folder.
 2. From PowerShell in the extracted folder, run `.\Install.ps1`. Keep the full `payload` folder next to the installer.
 3. Start the matching Revit version. The installer registers a per-user `AccessibilityReview.addin` manifest and places the add-in under `%APPDATA%\Autodesk\Revit\Addins\<year>\AccessibilityReview`.
 4. The DLL is unsigned. Revit can ask you whether to load it. Use the organization’s normal add-in review process. This add-in has no separate account or activation step.
@@ -11,7 +11,7 @@ Each package is compiled against the API for its Revit year. [Autodesk add-in re
 
 ## Run a review
 
-1. Open a saved local RVT project. Choose **Add-Ins → Access Review → Access Review**.
+1. Open a saved local RVT project. Choose **Add-Ins → AccessAbility → AccessAbility**.
 2. Pick the jurisdiction, edition, building use and work type. Leave **Create red review views** checked to create the Revit plan, 3D and schedule outputs, or clear it to write external reports only.
 3. Select **Run review**. Review required-access scope and applicable exceptions before relying on any result.
 4. In the Project Browser, find the **UD Door Ramp** plan and 3D views, and **UD Accessibility Issues** in **Schedules/Quantities**. The schedule is a snapshot of that run. Recheck after editing the model.
@@ -41,7 +41,7 @@ The screening score is passes divided by determinate checks. Verification covera
 
 ## If the button or outputs are missing
 
-- **Ribbon button missing.** Restart Revit after installing. Confirm the manifest exists in the per-user add-in folder for that Revit year. If your version has **Add-Ins Manager**, check that Access Review is enabled.
+- **Ribbon button missing.** Restart Revit after installing. Confirm the manifest exists in the per-user add-in folder for that Revit year. If your version has **Add-Ins Manager**, check that AccessAbility is enabled.
 - **Runtime files missing.** Re-extract the complete ZIP and reinstall with Revit closed.
 - **Views or issue schedule missing.** Check the **Create red review views** setting, the run’s confirmed failure count, and `view_error` or `revit_issue_schedule_error` in the JSON report.
 - **Uninstall.** Close Revit, remove the `AccessibilityReview.addin` manifest from the per-user add-in folder, and remove that package’s `AccessibilityReview` subfolder. The RVT keeps previously generated review views and schedules.

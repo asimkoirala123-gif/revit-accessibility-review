@@ -28,12 +28,12 @@ $registration = @"
 <?xml version="1.0" encoding="utf-8"?>
 <RevitAddIns>
   <AddIn Type="Application">
-    <Name>Access Review</Name>
+    <Name>AccessAbility</Name>
     <Assembly>$assembly</Assembly>
     <AddInId>4AEF8B84-FB44-40FA-8F34-B6533485066D</AddInId>
     <FullClassName>AccessibilityReview.Ribbon</FullClassName>
     <VendorId>AKUD</VendorId>
-    <VendorDescription>Access Review</VendorDescription>
+    <VendorDescription>AccessAbility</VendorDescription>
   </AddIn>
 </RevitAddIns>
 "@
@@ -70,4 +70,4 @@ try {
     if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
     if (Test-Path -LiteralPath $pending) { Remove-Item -LiteralPath $pending -Force }
 }
-Write-Output "Access Review $version installed for this Windows user. Start or restart Revit $year and open Add-Ins."
+Write-Output "AccessAbility $version installed for this Windows user. Start or restart Revit $year and open Add-Ins."

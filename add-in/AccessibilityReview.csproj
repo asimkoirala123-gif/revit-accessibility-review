@@ -11,7 +11,7 @@
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWPF>true</UseWPF>
     <AssemblyName>AccessReview.Revit</AssemblyName>
-    <Version>1.2.0</Version>
+    <Version>1.3.0</Version>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
     <RevitDir Condition="'$(RevitDir)' == ''">C:/Program Files/Autodesk/Revit $(RevitYear)</RevitDir>
     <PythonCommand Condition="'$(PythonCommand)' == ''">py -3.12</PythonCommand>
@@ -19,8 +19,8 @@
     <IntermediateOutputPath>obj/$(Configuration)/Revit$(RevitYear)/</IntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Assets/AccessReview.16.png" LogicalName="AccessReview.16.png" />
-    <EmbeddedResource Include="Assets/AccessReview.32.png" LogicalName="AccessReview.32.png" />
+    <EmbeddedResource Include="Assets/AccessAbility.16.png" LogicalName="AccessAbility.16.png" />
+    <EmbeddedResource Include="Assets/AccessAbility.32.png" LogicalName="AccessAbility.32.png" />
     <Reference Include="RevitAPI" HintPath="$(RevitDir)/RevitAPI.dll" Private="false" />
     <Reference Include="RevitAPIUI" HintPath="$(RevitDir)/RevitAPIUI.dll" Private="false" />
     <PackageReference Include="IronPython" Version="3.4.2" GeneratePathProperty="true" />

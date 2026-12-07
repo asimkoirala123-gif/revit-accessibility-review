@@ -6,6 +6,9 @@ from hashlib import sha256
 from pathlib import Path
 
 
+PRODUCT_NAME = "AccessAbility"
+
+
 WINDOW_START = """
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -14,14 +17,14 @@ WINDOW_START = """
         Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}"
         UseLayoutRounding="True" ShowInTaskbar="True" Topmost="True">
   <Window.Resources>
-    <SolidColorBrush x:Key="Page" Color="#F5F7F4"/>
+    <SolidColorBrush x:Key="Page" Color="#F3F6F2"/>
     <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Ink" Color="#172D2A"/>
-    <SolidColorBrush x:Key="Muted" Color="#405753"/>
-    <SolidColorBrush x:Key="Accent" Color="#155C50"/>
+    <SolidColorBrush x:Key="Ink" Color="#252B2C"/>
+    <SolidColorBrush x:Key="Muted" Color="#455752"/>
+    <SolidColorBrush x:Key="Accent" Color="#52786A"/>
     <SolidColorBrush x:Key="AccentText" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Stroke" Color="#9DAFAA"/>
-    <SolidColorBrush x:Key="Tint" Color="#E4F0EB"/>
+    <SolidColorBrush x:Key="Stroke" Color="#7F948A"/>
+    <SolidColorBrush x:Key="Tint" Color="#E2EBE5"/>
     <Style x:Key="FocusFrame">
       <Setter Property="Control.Template">
         <Setter.Value>
@@ -81,6 +84,7 @@ WINDOW_START = """
       <Style.Triggers>
         <Trigger Property="IsMouseOver" Value="True">
           <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
+          <Setter Property="Background" Value="{DynamicResource Tint}"/>
         </Trigger>
         <Trigger Property="IsEnabled" Value="False">
           <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
@@ -95,8 +99,8 @@ HEADER = """
           BorderBrush="{DynamicResource Stroke}" BorderThickness="0,0,0,1">
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-      <Image x:Name="ReviewLogo" Width="49" Height="49" Margin="0,2,17,0"
-             VerticalAlignment="Top" Focusable="False"/>
+      <Image x:Name="ReviewLogo" Width="104" Height="49" Margin="0,0,17,0"
+             VerticalAlignment="Center" Focusable="False"/>
       <StackPanel Grid.Column="1">
         <TextBlock x:Name="TitleText" FontSize="28" FontWeight="SemiBold"/>
         <TextBlock x:Name="ProjectText" Margin="0,3,0,0" Foreground="{DynamicResource Muted}"/>
@@ -204,7 +208,7 @@ def review_window(title, project, body):
     from System.Windows.Media.Imaging import BitmapCacheOption, BitmapImage
 
     window = XamlReader.Parse(WINDOW_START + "<DockPanel>" + HEADER + body + "</DockPanel></Window>")
-    window.Title = title
+    window.Title = PRODUCT_NAME if title == PRODUCT_NAME else PRODUCT_NAME + " / " + title
     owner = globals().get("REVIEW_OWNER")
     if owner is None:
         from RevitServices.Persistence import DocumentManager
@@ -279,7 +283,7 @@ def remember_review(path, settings):
 
 def accessible_profile_dialog(doc, profiles, import_errors, profile_folder, create_views):
     model = Path(doc.PathName)
-    window = review_window("Access Review", model.name, REVIEW_BODY)
+    window = review_window(PRODUCT_NAME, model.name, REVIEW_BODY)
     item = window.FindName
     from System.Windows import Visibility
     from System.Windows.Controls import ComboBoxItem

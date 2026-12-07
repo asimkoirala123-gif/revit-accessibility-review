@@ -1,4 +1,4 @@
-# Build Access Review for Revit 2020–2026
+# Build AccessAbility for Revit 2020–2026
 
 Use the .NET 8 SDK and Python 3.12 on Windows. Each build needs the matching Autodesk Revit API assemblies, `RevitAPI.dll` and `RevitAPIUI.dll`. The project defaults to the installed Revit directory. For a build machine with standalone references, put each year's API assemblies and any required companion references in a folder named after the year.
 

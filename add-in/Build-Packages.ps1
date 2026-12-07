@@ -11,7 +11,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $project = Join-Path $PSScriptRoot 'AccessibilityReview.csproj'
 $destinationDir = New-Item -ItemType Directory -Force -Path $Destination
-$stagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("AccessReview-build-" + [guid]::NewGuid().ToString('N'))
+$stagingRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("AccessAbility-build-" + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $stagingRoot | Out-Null
 
 try {
@@ -48,7 +48,7 @@ try {
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Install.ps1') -Destination $stage.FullName
         Copy-Item -LiteralPath (Join-Path $PSScriptRoot '../LICENSE') -Destination (Join-Path $stage.FullName 'LICENSE.txt')
         Set-Content -LiteralPath (Join-Path $stage.FullName 'RevitYear.txt') -Value $year -Encoding ascii
-        $name = "AccessReview-Revit$year-v$version.zip"
+        $name = "AccessAbility-Revit$year-v$version.zip"
         $archive = Join-Path $stagingRoot $name
         [System.IO.Compression.ZipFile]::CreateFromDirectory($stage.FullName, $archive)
         Move-Item -LiteralPath $archive -Destination (Join-Path $destinationDir.FullName $name) -Force
