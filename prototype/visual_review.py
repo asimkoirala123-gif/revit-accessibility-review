@@ -1,6 +1,7 @@
 """Score audited fixture checks and create independent Revit review views."""
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -121,7 +122,7 @@ def aligned_bounds(elements):
 
 def plan_outline(doc, plan, element, highlight, z):
     box = element.get_BoundingBox(None)
-    pad = DB.UnitUtils.ConvertToInternalUnits(60, DB.UnitTypeId.Millimeters)
+    pad = to_internal(60)
     a, b = box.Min, box.Max
     corners = [DB.XYZ(x, y, z) for x, y in ((a.X-pad, a.Y-pad), (b.X+pad, a.Y-pad),
                                             (b.X+pad, b.Y+pad), (a.X-pad, b.Y+pad))]
@@ -134,7 +135,7 @@ def plan_outline(doc, plan, element, highlight, z):
 
 
 def plan_routes(doc, plan, approaches, highlight, z):
-    scale = DB.UnitUtils.ConvertToInternalUnits(1, DB.UnitTypeId.Millimeters)
+    scale = to_internal(1)
     result = {}
     for name, path in approaches.items():
         points = [DB.XYZ(x * scale, y * scale, z) for x, y in path]
@@ -161,7 +162,7 @@ def make_review_views(doc, evidence, failures, approaches):
     types, highlight, fade = view_settings(doc)
     scope = [doc.GetElement(item["unique_id"]) for item in evidence]
     minimum, maximum = aligned_bounds(scope)
-    padding = DB.UnitUtils.ConvertToInternalUnits(850, DB.UnitTypeId.Millimeters)
+    padding = to_internal(850)
     low, high = minimum.Subtract(DB.XYZ(padding, padding, padding)), maximum.Add(DB.XYZ(padding, padding, padding))
     token = uuid4().hex[:6]
     with DB.Transaction(doc, "Create accessibility review views") as transaction:
@@ -225,9 +226,11 @@ def make_review_views(doc, evidence, failures, approaches):
     return {"views": graphics, "plan_marker_ids": markers, "plan_failed_route_line_ids": route_lines}
 
 
-def run_visual_review(doc, create_views):
+def run_visual_review(doc, create_views, show_summary=False):
     if not doc or not doc.PathName or not Path(doc.PathName).is_file():
         return ["Open a saved local test RVT."]
+    if show_summary:
+        from System.Windows import MessageBox
     if tagged_objects(doc):
         selected = selection_dialog()
         if not selected:
@@ -238,7 +241,10 @@ def run_visual_review(doc, create_views):
              if wall.get_Parameter(DB.BuiltInParameter.ALL_MODEL_MARK)):
         report, evidence = health_review(doc)
     else:
-        return ["Open the Kathmandu health-post fixture or the tagged Autodesk entrance test copy."]
+        guidance = "Open the Kathmandu health-post fixture or the tagged Autodesk entrance test copy."
+        if show_summary:
+            MessageBox.Show(guidance, "Access Review")
+        return [guidance]
     report["score"] = {name: score_rows(rows) for name, rows in report["profiles"].items()}
     failures = sorted({uid for rows in report["profiles"].values() for row in rows
                        if row["result"] == "Fail" for uid in row["unique_ids"]})
@@ -249,7 +255,7 @@ def run_visual_review(doc, create_views):
         except Exception as error:
             report["view_error"] = "{}: {}".format(type(error).__name__, error)
     output = Path(doc.PathName).parent / "visual-review-runs"
-    output.mkdir(exist_ok=True)
+    os.makedirs(str(output), exist_ok=True)
     token = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:6]
     destination = output / ("review-" + token + ".json")
     findings = [dict(row, profile_id=name) for name, rows in report["profiles"].items() for row in rows]
@@ -259,7 +265,13 @@ def run_visual_review(doc, create_views):
         except Exception as error:
             report["revit_issue_schedule_error"] = "{}: {}".format(type(error).__name__, error)
     attach_issue_schedule(report, destination.with_suffix(""), Path(doc.PathName).name, findings)
-    destination.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    with destination.open("w", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2)
+    if show_summary:
+        summary = ["{}\n  {} pass, {} fail, {} unable to verify".format(
+            name, counts["Pass"], counts["Fail"], counts["Unable to verify"])
+            for name, counts in report["score"].items()]
+        MessageBox.Show("\n\n".join(summary + ["Report saved to " + str(destination)]), "Access Review")
     return [[name, count["score_pct"], count["Pass"], count["Fail"], count["Unable to verify"], count["total"]]
             for name, count in report["score"].items()] + [
                 [[row["check"], row["location"], row["result"], row["action"]]

@@ -66,7 +66,7 @@ def straight_ramp_flights(element, transform):
     solids = list(physical_solids(element.get_Geometry(DB.Options())))
     if len(solids) != 1:
         raise ValueError("Expected a single connected native ramp solid.")
-    tol = DB.UnitUtils.ConvertToInternalUnits(0.1, DB.UnitTypeId.Millimeters)
+    tol = to_internal(0.1)
     for face in solids[0].Faces:
         if not isinstance(face, DB.PlanarFace):
             if any(transform.OfVector(face.ComputeNormal(uv)).Z > 0.001 for uv in
@@ -98,7 +98,8 @@ def context_manifest(doc):
     path = Path(doc.PathName).with_suffix(".accessibility.json")
     if not path.is_file():
         return {}
-    data = json.loads(path.read_text(encoding="utf-8-sig"))
+    with path.open(encoding="utf-8-sig") as stream:
+        data = json.load(stream)
     if data.get("schema_version") != 1 or not isinstance(data.get("components"), dict):
         raise ValueError("Invalid project accessibility evidence manifest.")
     if any(not isinstance(context, dict) or
@@ -139,9 +140,10 @@ def native_component_evidence(doc, manifest):
                     if kind == "door":
                         if not isinstance(element, DB.FamilyInstance):
                             raise ValueError("Imported or non-family door needs verified opening geometry.")
+                        children = (current.GetElement(sub_id) for sub_id in element.GetSubComponentIds())
                         base["nested_components"] = [
                             {"id": str(child.Id), "unique_id": child.UniqueId, "name": child.Name}
-                            for sub_id in element.GetSubComponentIds() if (child := current.GetElement(sub_id))]
+                            for child in children if child is not None]
                         details = [door_width_from_model(element, context, transform)]
                     else:
                         details = straight_ramp_flights(element, transform)
@@ -185,10 +187,10 @@ def fixture_component_evidence(doc):
     if door_width and leaf and stop:
         station = (max(axis_range(leaf, 0)[0], axis_range(stop, 0)[0]) +
                    min(axis_range(leaf, 0)[1], axis_range(stop, 0)[1])) / 2
-        scale = DB.UnitUtils.ConvertToInternalUnits(1, DB.UnitTypeId.Millimeters)
+        scale = to_internal(1)
         witness = [[station * scale, edge * scale] for edge in (axis_range(leaf, 1)[1], axis_range(stop, 1)[0])]
     deck = raw["evidence"].get("ramp")
-    plan_z = (DB.UnitUtils.ConvertToInternalUnits(axis_range(deck, 2)[0], DB.UnitTypeId.Millimeters)
+    plan_z = (to_internal(axis_range(deck, 2)[0])
               if deck else None)
     depth = 150  # Fixture declares a shallow opening for this comparison scenario.
     common = {"required_access_scope": True}

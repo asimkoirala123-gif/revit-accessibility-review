@@ -1,0 +1,11 @@
+Access Review bundles IronPython 3.4.2, its standard library, and Dynamic
+Language Runtime 1.3.5. The accompanying files contain their license terms.
+
+The Windows .NET 8 package also includes the managed Mono.Unix dependency
+of IronPython. Source and license information are available at
+https://github.com/mono/mono.posix and https://www.nuget.org/packages/Mono.Unix/7.1.0-final.1.21458.1.
+
+The .NET Framework packages include Microsoft .NET runtime libraries.
+The source and licensing terms are available at
+https://github.com/dotnet/runtime/blob/main/LICENSE.TXT and
+https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT.

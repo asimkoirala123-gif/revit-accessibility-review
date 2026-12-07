@@ -32,7 +32,8 @@ def frontier(floor, obstacles, rectangles, points=(), tolerance=0):
     bounds = inset(floor, xmax + tolerance, ymax + tolerance)
     if not valid(bounds):
         return None
-    blocked = expanded_boxes([b for box in obstacles if valid(b := inset(box, -tolerance, -tolerance))], rectangles)
+    padded = (inset(box, -tolerance, -tolerance) for box in obstacles)
+    blocked = expanded_boxes(filter(valid, padded), rectangles)
     xs = coordinate_axis(bounds[0], bounds[2], [p[0] for p in points] +
                          [x for box in blocked for x in (box[0], box[2])])
     ys = coordinate_axis(bounds[1], bounds[3], [p[1] for p in points] +

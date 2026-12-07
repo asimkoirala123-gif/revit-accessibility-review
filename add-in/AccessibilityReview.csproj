@@ -1,17 +1,51 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <RevitYear Condition="'$(RevitYear)' == ''">2026</RevitYear>
+    <TargetFramework Condition="'$(RevitYear)' == '2020'">net472</TargetFramework>
+    <TargetFramework Condition="'$(RevitYear)' == '2021' Or '$(RevitYear)' == '2022' Or '$(RevitYear)' == '2023' Or '$(RevitYear)' == '2024'">net48</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net8.0-windows</TargetFramework>
     <PlatformTarget>x64</PlatformTarget>
+    <LangVersion>12.0</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <UseWPF>true</UseWPF>
-    <RevitDir Condition="'$(RevitDir)' == ''">C:/Program Files/Autodesk/Revit 2026</RevitDir>
+    <AssemblyName>AccessReview.Revit</AssemblyName>
+    <Version>1.2.0</Version>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <RevitDir Condition="'$(RevitDir)' == ''">C:/Program Files/Autodesk/Revit $(RevitYear)</RevitDir>
+    <PythonCommand Condition="'$(PythonCommand)' == ''">py -3.12</PythonCommand>
+    <OutputPath>bin/$(Configuration)/Revit$(RevitYear)/</OutputPath>
+    <IntermediateOutputPath>obj/$(Configuration)/Revit$(RevitYear)/</IntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Assets/AccessReview.16.png" LogicalName="AccessReview.16.png" />
+    <EmbeddedResource Include="Assets/AccessReview.32.png" LogicalName="AccessReview.32.png" />
     <Reference Include="RevitAPI" HintPath="$(RevitDir)/RevitAPI.dll" Private="false" />
     <Reference Include="RevitAPIUI" HintPath="$(RevitDir)/RevitAPIUI.dll" Private="false" />
-    <Reference Include="DynamoRevitDS" HintPath="$(RevitDir)/AddIns/DynamoForRevit/Revit/DynamoRevitDS.dll" Private="false" />
-    <None Include="../prototype/Accessibility_Visual_Review.dyn" Link="Accessibility_Visual_Review.dyn" CopyToOutputDirectory="PreserveNewest" />
+    <PackageReference Include="IronPython" Version="3.4.2" GeneratePathProperty="true" />
+    <PackageReference Include="IronPython.StdLib" Version="3.4.2" GeneratePathProperty="true" />
+    <PackageReference Include="DynamicLanguageRuntime" Version="1.3.5" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'net48'" />
+    <None Include="$(PkgIronPython)/LICENSE" Link="licenses/IronPython.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgIronPython_StdLib)/StdLib.License.txt" Link="licenses/IronPython.StdLib.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgDynamicLanguageRuntime)/LICENSE" Link="licenses/DynamicLanguageRuntime.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Third-party-notices.txt" Link="licenses/Third-party-notices.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <Target Name="GenerateReviewScript" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(RevitYear)' != '2020' And '$(RevitYear)' != '2021' And '$(RevitYear)' != '2022' And '$(RevitYear)' != '2023' And '$(RevitYear)' != '2024' And '$(RevitYear)' != '2025' And '$(RevitYear)' != '2026'"
+           Text="RevitYear must be 2020 through 2026." />
+    <Error Condition="!Exists('$(RevitDir)/RevitAPI.dll') Or !Exists('$(RevitDir)/RevitAPIUI.dll')"
+           Text="Set RevitDir to the folder containing Revit $(RevitYear) API references." />
+    <GetAssemblyIdentity AssemblyFiles="$(RevitDir)/RevitAPI.dll;$(RevitDir)/RevitAPIUI.dll">
+      <Output TaskParameter="Assemblies" ItemName="RevitReference" />
+    </GetAssemblyIdentity>
+    <Error Condition="!$([System.String]::Copy('%(RevitReference.Version)').StartsWith('$(RevitYear.Substring(2)).'))"
+           Text="%(RevitReference.Name) version %(RevitReference.Version) does not match Revit $(RevitYear)." />
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec WorkingDirectory="$(MSBuildProjectDirectory)" Command="$(PythonCommand) -B ../prototype/package_visual_review.py --script &quot;$(IntermediateOutputPath)AccessReview.py&quot;" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)AccessReview.py" LogicalName="AccessReview.py" />
+    </ItemGroup>
+  </Target>
 </Project>

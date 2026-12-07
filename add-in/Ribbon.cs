@@ -1,8 +1,11 @@
 using System.IO;
+using System.Reflection;
+using System.Windows.Media.Imaging;
+using IronPython.Hosting;
+using Microsoft.Scripting.Hosting;
 using Autodesk.Revit.Attributes;
 using Autodesk.Revit.DB;
 using Autodesk.Revit.UI;
-using Dynamo.Applications;
 
 namespace AccessibilityReview;
 
@@ -10,16 +13,31 @@ public sealed class Ribbon : IExternalApplication
 {
     public Result OnStartup(UIControlledApplication app)
     {
-        var panel = app.CreateRibbonPanel("Accessibility Review");
+        var assembly = typeof(Ribbon).Assembly;
+        var panel = app.CreateRibbonPanel("Access Review");
         var button = (PushButton)panel.AddItem(new PushButtonData(
-            "AccessibilityReview", "Check\nAccessibility", typeof(Ribbon).Assembly.Location,
-            typeof(ReviewCommand).FullName!));
-        button.ToolTip = "Open the accessibility profile selector and review evidence in this project.";
-        button.LongDescription = "Run the bundled Dynamo graph to produce a full-floor 3D view, detail plan, issue schedule and exports.";
+            "AccessReview.Open", "Access\nReview", assembly.Location, typeof(ReviewCommand).FullName!));
+        button.LargeImage = RibbonImage(assembly, "AccessReview.32.png");
+        button.Image = RibbonImage(assembly, "AccessReview.16.png");
+        button.ToolTip = "Review project accessibility";
+        button.LongDescription = "Select a code profile and screen modeled door openings, ramp runs, and designated turning spaces. Review the evidence in Revit and in the exported report.";
         return Result.Succeeded;
     }
 
     public Result OnShutdown(UIControlledApplication app) => Result.Succeeded;
+
+    private static BitmapSource RibbonImage(Assembly assembly, string name)
+    {
+        using var stream = assembly.GetManifestResourceStream(name)
+            ?? throw new InvalidOperationException($"Missing Access Review icon {name}.");
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.StreamSource = stream;
+        image.EndInit();
+        image.Freeze();
+        return image;
+    }
 }
 
 [Transaction(TransactionMode.Manual)]
@@ -30,42 +48,36 @@ public sealed class ReviewCommand : IExternalCommand
         if (command.Application.ActiveUIDocument?.Document is not { } doc ||
             doc.IsModelInCloud || !File.Exists(doc.PathName))
         {
-            TaskDialog.Show("Accessibility Review", "Open a saved local Revit project.");
+            TaskDialog.Show("Access Review", "Open a saved local Revit project to select a code profile.");
             return Result.Cancelled;
         }
 
-        var graph = Path.Combine(Path.GetDirectoryName(typeof(ReviewCommand).Assembly.Location)!,
-                                 "Accessibility_Visual_Review.dyn");
-        if (!File.Exists(graph))
-        {
-            message = "The bundled Accessibility_Visual_Review.dyn is missing.";
-            return Result.Failed;
-        }
-
+        ScriptEngine? engine = null;
         try
         {
-            return OpenReview(command, graph);
+            var assembly = typeof(ReviewCommand).Assembly;
+            var lib = Path.Combine(Path.GetDirectoryName(assembly.Location)!, "lib");
+            engine = Python.CreateEngine();
+            engine.SetSearchPaths(new[] { lib });
+            engine.Runtime.LoadAssembly(typeof(Document).Assembly);
+            var scope = engine.CreateScope();
+            scope.SetVariable("REVIEW_DOCUMENT", doc);
+            scope.SetVariable("REVIEW_OWNER", command.Application.MainWindowHandle);
+            using var stream = assembly.GetManifestResourceStream("AccessReview.py")
+                ?? throw new InvalidOperationException("The bundled review script is missing.");
+            using var reader = new StreamReader(stream);
+            engine.Execute(reader.ReadToEnd(), scope);
+            var cancelled = engine.Execute<bool>("run_jurisdiction_review(REVIEW_DOCUMENT, True) == ['Cancelled.']", scope);
+            return cancelled ? Result.Cancelled : Result.Succeeded;
         }
         catch (Exception error)
         {
-            message = $"Unable to start Dynamo for Revit. {error.Message}";
+            message = engine?.GetService<ExceptionOperations>().FormatException(error) ?? error.ToString();
             return Result.Failed;
         }
-    }
-
-    private static Result OpenReview(ExternalCommandData command, string graph)
-    {
-        var data = new DynamoRevitCommandData
+        finally
         {
-            Application = command.Application,
-            JournalData = new Dictionary<string, string>
-            {
-                [JournalKeys.ShowUiKey] = "true",
-                [JournalKeys.DynPathKey] = graph,
-                [JournalKeys.DynPathExecuteKey] = "false",
-                [JournalKeys.ForceManualRunKey] = "true"
-            }
-        };
-        return new DynamoRevit().ExecuteCommand(data);
+            engine?.Runtime.Shutdown();
+        }
     }
 }

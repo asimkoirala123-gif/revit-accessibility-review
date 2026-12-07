@@ -1,15 +1,30 @@
-# Build the Revit 2026 add-in
+# Build Access Review for Revit 2020–2026
 
-The Windows ribbon entry point is `Ribbon.cs`. It opens the bundled Dynamo graph in Manual mode. The graph packages the geometry adapters, jurisdiction rules, markup and schedules under `prototype/`.
+Use the .NET 8 SDK and Python 3.12 on Windows. Each build needs the matching Autodesk Revit API assemblies, `RevitAPI.dll` and `RevitAPIUI.dll`. The project defaults to the installed Revit directory. For a build machine with standalone references, put each year's API assemblies and any required companion references in a folder named after the year.
 
-Use the .NET 8 SDK, Python 3.12 and the installed Autodesk Revit 2026 and Dynamo for Revit assemblies. From the repository root:
+| Revit | Add-in target |
+| --- | --- |
+| 2020 | .NET Framework 4.7.2 |
+| 2021, 2022, 2023, 2024 | .NET Framework 4.8 |
+| 2025, 2026 | .NET 8 for Windows |
+
+From the repository root:
 
 ```powershell
 py -3.12 -B -m unittest discover -s tests
-py -3.12 -B prototype/package_visual_review.py
-dotnet build add-in/AccessibilityReview.csproj -c Release
+.\add-in\Build-Packages.ps1
 ```
 
-Pass `-p:RevitDir=<installation folder>` if Revit is installed elsewhere. For packaging, put the project DLL and the generated graph next to `Install.ps1` and the MIT license. The package resolves Autodesk and Dynamo dependencies from the host installation.
+Pass `-RevitYear 2024,2026` to select years or `-RevitReferenceRoot C:\RevitReferences` to use an alternate root. Packages appear in `dist/packages`.
 
-[User guide](../docs/USER_GUIDE.md) · [Revit add-in registration](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API/files/Revit_API_Revit_API_Developers_Guide/Introduction/Add_In_Integration/Revit_API_Revit_API_Developers_Guide_Introduction_Add_In_Integration_Add_in_Registration_html.html) · [DynamoRevit command source](https://github.com/DynamoDS/DynamoRevit/blob/master/src/DynamoRevit/DynamoRevit.cs)
+To build a single year without making a ZIP:
+
+```powershell
+dotnet build add-in/AccessibilityReview.csproj -c Release -p:RevitYear=2026
+```
+
+Pass `-p:RevitDir=<reference folder>` when building against a different path. Each build checks the reference assemblies' major versions. The ZIP includes the embedded review runner, the Python runtime and its notices. Revit supplies its own API assemblies at run time.
+
+The optional Dynamo graph uses the same review source. Regenerate it with `py -3.12 -B prototype/package_visual_review.py`.
+
+[User guide](../docs/USER_GUIDE.md) · [Autodesk Revit SDKs](https://aps.autodesk.com/developer/overview/revit-api) · [Autodesk .NET migration guide](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API/files/Revit_API_Developers_Guide/Introduction/Getting_Started/Using_the_Autodesk_Revit_API/Revit_API_Revit_API_Developers_Guide_Introduction_Getting_Started_Using_the_Autodesk_Revit_API_NET8_Update_html.html)

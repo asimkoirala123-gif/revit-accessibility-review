@@ -1,78 +1,6 @@
 """Project selector, review views, and reports for jurisdiction profiles."""
 import csv
-
-
-def jurisdiction_dialog(profiles, import_errors=()):
-    clr.AddReference("System.Windows.Forms")
-    clr.AddReference("System.Drawing")
-    from System.Drawing import Point, Size
-    from System.Windows.Forms import (Button, ComboBox, ComboBoxStyle, DialogResult, Form,
-                                      FormStartPosition, Label)
-    form = Form()
-    form.Text = "Accessibility review"
-    form.ClientSize = Size(650, 278)
-    form.StartPosition = FormStartPosition.CenterScreen
-    form.TopMost = True
-    form.MaximizeBox = False
-    form.MinimizeBox = False
-    options = (
-        ("Jurisdiction", [(p["id"], p["jurisdiction"] + (" | " + p["edition"] if p.get("basis_profile_id") else "")) for p in profiles.values()] +
-         [("legacy", "Existing fixture review")]),
-        ("Edition", []),
-        ("Building use", [("unconfirmed", "Select project use"), ("health_post", "Public health post"),
-                          ("non_domestic", "Other non-domestic"), ("dwelling", "Dwelling")]),
-        ("Work type", [("new", "New construction"), ("alteration", "Existing building / alteration")])
-    )
-    inputs = {}
-    for index, (label, choices) in enumerate(options):
-        y = 15 + 42 * index
-        name = Label()
-        name.Text, name.Location, name.Size = label, Point(16, y + 3), Size(122, 22)
-        dropdown = ComboBox()
-        dropdown.DropDownStyle = ComboBoxStyle.DropDownList
-        dropdown.Location, dropdown.Size = Point(140, y), Size(490, 28)
-        for _, display in choices:
-            dropdown.Items.Add(display)
-        if choices:
-            dropdown.SelectedIndex = 0
-        form.Controls.Add(name)
-        form.Controls.Add(dropdown)
-        inputs[label] = dropdown
-    note = Label()
-    note.Location, note.Size = Point(16, 187), Size(615, 44)
-    form.Controls.Add(note)
-
-    def selected_profile():
-        return options[0][1][inputs["Jurisdiction"].SelectedIndex][0]
-
-    def display_edition(sender=None, event=None):
-        profile = profiles.get(selected_profile())
-        edition = inputs["Edition"]
-        edition.Items.Clear()
-        edition.Items.Add(profile["edition"] if profile else "Existing fixture rules")
-        edition.SelectedIndex = 0
-        note.Text = ((profile["status"] + " | Confirm scope in the project evidence manifest." +
-                      (" {} invalid profile file(s). See the report.".format(len(import_errors)) if import_errors else ""))
-                     if profile else "Uses the existing health-post or tagged entrance review.")
-
-    inputs["Jurisdiction"].SelectedIndexChanged += display_edition
-    display_edition()
-    for text, result, x in (("Run review", DialogResult.OK, 430), ("Cancel", DialogResult.Cancel, 535)):
-        button = Button()
-        button.Text, button.DialogResult = text, result
-        button.Location, button.Size = Point(x, 232), Size(94, 30)
-        form.Controls.Add(button)
-        if result == DialogResult.OK:
-            form.AcceptButton = button
-        else:
-            form.CancelButton = button
-    try:
-        if form.ShowDialog() == DialogResult.OK:
-            return {"profile_id": selected_profile(), "edition": str(inputs["Edition"].SelectedItem),
-                    "building_use": options[2][1][inputs["Building use"].SelectedIndex][0],
-                    "work_type": options[3][1][inputs["Work type"].SelectedIndex][0]}
-    finally:
-        form.Dispose()
+import os
 
 
 def draw_door_clear_width(doc, plan, row, z, highlight):
@@ -84,7 +12,7 @@ def draw_door_clear_width(doc, plan, row, z, highlight):
     if a.DistanceTo(b) <= doc.Application.ShortCurveTolerance:
         return []
     normal = DB.XYZ.BasisZ.CrossProduct(b.Subtract(a).Normalize())
-    tick = normal.Multiply(DB.UnitUtils.ConvertToInternalUnits(50, DB.UnitTypeId.Millimeters))
+    tick = normal.Multiply(to_internal(50))
     segments = [(a, b), (a.Subtract(tick), a.Add(tick)), (b.Subtract(tick), b.Add(tick))]
     ids = []
     for start, end in segments:
@@ -95,7 +23,7 @@ def draw_door_clear_width(doc, plan, row, z, highlight):
     if text_type != DB.ElementId.InvalidElementId:
         middle = a.Add(b).Multiply(0.5)
         right = plan.RightDirection
-        clearance = DB.UnitUtils.ConvertToInternalUnits(350, DB.UnitTypeId.Millimeters)
+        clearance = to_internal(350)
         edge = max(a.DotProduct(right), b.DotProduct(right))
         label_point = middle.Add(right.Multiply(edge - middle.DotProduct(right) + clearance))
         label = DB.TextNote.Create(doc, plan.Id, label_point,
@@ -106,7 +34,7 @@ def draw_door_clear_width(doc, plan, row, z, highlight):
 
 
 def full_floor_section(doc, view, level, levels, rows):
-    pad = DB.UnitUtils.ConvertToInternalUnits(1000, DB.UnitTypeId.Millimeters)
+    pad = to_internal(1000)
     elevation = level.ProjectElevation
     upper = next((item.ProjectElevation for item in levels if item.ProjectElevation > elevation + pad), elevation + 4 * pad)
     top = max(upper - pad / 5, max(r["bounds_internal"][1][2] for r in rows) + pad / 5)
@@ -137,7 +65,7 @@ def full_floor_section(doc, view, level, levels, rows):
 
 
 def crop_jurisdiction_plan(view, rows, level_z):
-    padding = DB.UnitUtils.ConvertToInternalUnits(1500, DB.UnitTypeId.Millimeters)
+    padding = to_internal(1500)
     low = [min(row["bounds_internal"][0][i] for row in rows) - padding for i in range(2)]
     high = [max(row["bounds_internal"][1][i] for row in rows) + padding for i in range(2)]
     corners = [DB.XYZ(x, y, level_z) for x, y in
@@ -205,13 +133,13 @@ def jurisdiction_views(doc, rows, show_pass=False):
                 markers = {}
                 for row in problems:
                     low, high = row["bounds_internal"]
-                    pad = DB.UnitUtils.ConvertToInternalUnits(60, DB.UnitTypeId.Millimeters)
+                    pad = to_internal(60)
                     marker = []
                     if z is not None and row["kind"] == "turning" and row.get("turning_center_internal_xy") and row.get("limit"):
                         cx, cy = row["turning_center_internal_xy"]
                         ink = highlight if row["result"] == "Fail" else DB.OverrideGraphicSettings().SetProjectionLineColor(DB.Color(44, 104, 95))
                         center = DB.XYZ(cx, cy, z)
-                        radius = DB.UnitUtils.ConvertToInternalUnits(row["limit"] / 2, DB.UnitTypeId.Millimeters)
+                        radius = to_internal(row["limit"] / 2)
                         for first, last in ((0, math.pi), (math.pi, 2 * math.pi)):
                             arc = DB.Arc.Create(center, radius, first, last, DB.XYZ.BasisX, DB.XYZ.BasisY)
                             detail = doc.Create.NewDetailCurve(view, arc)
@@ -243,13 +171,16 @@ def jurisdiction_views(doc, rows, show_pass=False):
 def run_jurisdiction_review(doc, create_views, settings=None):
     if not doc or not doc.PathName or not Path(doc.PathName).is_file():
         return ["Open a saved local Revit project."]
-    profiles, import_errors = load_review_profiles(PROFILE_DATA, Path(doc.PathName).parent / "AccessibilityProfiles")
-    if settings is None:
-        settings = jurisdiction_dialog(profiles, import_errors)
+    profile_folder = Path(doc.PathName).parent / "AccessibilityProfiles"
+    profiles, import_errors = load_review_profiles(PROFILE_DATA, profile_folder)
+    interactive = settings is None
+    if interactive:
+        settings = accessible_profile_dialog(doc, profiles, import_errors, profile_folder, create_views)
     if settings is None:
         return ["Cancelled."]
+    create_views = settings.get("create_views", create_views)
     if settings["profile_id"] == "legacy":
-        return run_visual_review(doc, create_views)
+        return run_visual_review(doc, create_views, show_summary=interactive and "REVIEW_OWNER" in globals())
     profile = profiles[settings["profile_id"]]
     fixture = clinic_route_evidence(doc) or fixture_component_evidence(doc)
     manifest_error = None
@@ -286,17 +217,20 @@ def run_jurisdiction_review(doc, create_views, settings=None):
         except Exception as error:
             report["revit_issue_schedule_error"] = "{}: {}".format(type(error).__name__, error)
     output = Path(doc.PathName).parent / "visual-review-runs"
-    output.mkdir(exist_ok=True)
+    os.makedirs(str(output), exist_ok=True)
     stem = output / ("jurisdiction-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S") + "-" + uuid4().hex[:6])
     json_path, csv_path = stem.with_suffix(".json"), stem.with_suffix(".csv")
     attach_issue_schedule(report, stem, Path(doc.PathName).name + " / " + profile["edition"], rows)
-    json_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
+    with json_path.open("w", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2, ensure_ascii=False)
     columns = ("kind", "result", "draft_comparison", "measured", "limit", "unit", "location", "key",
                "clause", "source", "profile_id", "profile_status", "action", "evidence_issue")
     with csv_path.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, columns, extrasaction="ignore")
         writer.writeheader()
         writer.writerows({field: safe_csv_value(row.get(field)) for field in columns} for row in rows)
+    if interactive:
+        show_accessible_results(doc, report, json_path)
     return [[settings["edition"], profile["status"], [list(item) for item in report["score"].items()]],
             [[r["kind"], r["location"], r["result"], r["measured"], r["limit"], r["action"]] for r in rows],
             list(report.get("views", {})), report.get("view_error", report.get("notice", "")), str(json_path), str(csv_path), report["issue_schedule"], import_errors,

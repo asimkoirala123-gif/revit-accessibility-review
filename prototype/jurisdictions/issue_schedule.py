@@ -78,11 +78,12 @@ def write_findings_schedule(stem, title, findings):
     body = "".join("<tr>{}</tr>".format("".join("<td>{}</td>".format(
         escape(schedule_cell(row[field]))) for field in SCHEDULE_FIELDS)) for row in rows)
     notice = "{} failure or unresolved rows.".format(len(rows)) if rows else "No failure or unresolved rows in this run."
-    files[1].write_text("<!doctype html><html lang='en'><meta charset='utf-8'><title>Accessibility issue schedule</title>"
-                        "<style>body{font:1rem system-ui;margin:2rem;color:#20242a}table{border-collapse:collapse}"
-                        "th,td{text-align:left;vertical-align:top;border:1px solid #c4cbd2;padding:.45rem}</style>"
-                        f"<h1>Accessibility issue schedule</h1><p>{escape(title)}</p><p>{notice}</p>"
-                        f"<table><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></html>", encoding="utf-8")
+    with files[1].open("w", encoding="utf-8") as stream:
+        stream.write("<!doctype html><html lang='en'><meta charset='utf-8'><title>Accessibility issue schedule</title>"
+                     "<style>body{font:1rem system-ui;margin:2rem;color:#20242a}table{border-collapse:collapse}"
+                     "th,td{text-align:left;vertical-align:top;border:1px solid #c4cbd2;padding:.45rem}</style>"
+                     f"<h1>Accessibility issue schedule</h1><p>{escape(title)}</p><p>{notice}</p>"
+                     f"<table><thead><tr>{headings}</tr></thead><tbody>{body}</tbody></table></html>")
     return [str(path) for path in files]
 
 def create_revit_issue_schedule(doc, findings):

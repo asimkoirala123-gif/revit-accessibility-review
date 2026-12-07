@@ -1,18 +1,32 @@
-# Revit Accessibility Review
+# Access Review for Revit
 
-A Revit 2026 add-in that opens a Dynamo review for door clear openings and ramp running slopes. It creates red plan and full-floor 3D review views and a Revit schedule of confirmed issues. A circular turning-space check is included for the documented ADA benchmark geometry.
+![Access Review logo](add-in/Assets/AccessReview.32.png)
 
-**[Download the Revit 2026 add-in ZIP](dist/AccessibilityReview-Revit2026.zip?raw=true)** · [Install and run](docs/USER_GUIDE.md) · [Build from source](add-in/README.md)
+Access Review screens door clear openings, ramp running slopes and designated circular turning spaces in Revit. It exports the findings and can create red plan and 3D review views and a Revit schedule of confirmed issues.
+
+**[Download for Revit 2020–2026](https://github.com/asimkoirala123-gif/revit-accessibility-review/releases/tag/v1.2.0)** · [Install and run](docs/USER_GUIDE.md) · [Build from source](add-in/README.md)
 
 ## Quick start
 
-1. Extract the ZIP, close Revit and run the included `Install.ps1` in PowerShell.
-2. Open a saved local project in Revit 2026 and choose **Add-Ins → Accessibility Review → Check Accessibility**.
-3. Press **Run** in Dynamo, then select the jurisdiction, edition, building use and work type. Leave **Create red review views** on to generate views and the in-model schedule.
+1. Download the ZIP that matches your Revit year, extract it, and run `Install.ps1` in PowerShell with Revit closed.
+2. Start Revit and open a saved local project. Choose **Add-Ins → Access Review → Access Review**.
+3. Select a profile, building use and work type. Choose **Run review**. Enable **Create red review views** to generate Revit views and the issue schedule alongside the reports.
 
-The supplied package was compiled against the installed Revit 2026.3 API and uses Dynamo for Revit. The ribbon installer still needs a live smoke test. The examples below come from a completed Dynamo run in Revit 2026.3.
+The installer is per Windows user. The add-in opens the review directly and bundles its Python runtime.
 
-## Output screenshots
+## Access Review screenshots
+
+**Profile setup.** Choose the code profile, confirm the project scope and select the review outputs.
+
+![Access Review profile setup with the Mobility Check logo and the 2010 ADA profile selected](docs/screenshots/profile-setup.png)
+
+**Review results.** The dialog shows finding counts, screening score and verification coverage.
+
+![Access Review results for the clinic benchmark with two failures and 0.8 percent verification coverage](docs/screenshots/review-results.png)
+
+The two dialogs were captured from the packaged WPF interface in a standalone test host. The results use the recorded clinic benchmark from Revit 2026.3.
+
+## Example reports
 
 **Confirmed issues in the HTML schedule.** The excerpt shows the two verified failures from the clinic benchmark, with element IDs, limits and suggested corrections.
 

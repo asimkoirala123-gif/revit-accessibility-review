@@ -5,8 +5,18 @@ clr.AddReference("RevitAPI")
 from Autodesk.Revit import DB
 
 
+def millimeter_unit():
+    if hasattr(DB, "UnitTypeId"):
+        return DB.UnitTypeId.Millimeters
+    return DB.DisplayUnitType.DUT_MILLIMETERS
+
+
 def from_internal(value):
-    return DB.UnitUtils.ConvertFromInternalUnits(value, DB.UnitTypeId.Millimeters)
+    return DB.UnitUtils.ConvertFromInternalUnits(value, millimeter_unit())
+
+
+def to_internal(value):
+    return DB.UnitUtils.ConvertToInternalUnits(value, millimeter_unit())
 
 
 def measured_box(element):

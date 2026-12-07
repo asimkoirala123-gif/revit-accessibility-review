@@ -4,3 +4,4 @@ __pycache__/
 *.rvt
 *.ifc
 *.psd
+/dist/packages/

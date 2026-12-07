@@ -1,23 +1,23 @@
-# Install and use Accessibility Review
+# Install and use Access Review
 
 ## Install on Windows
 
-1. Close all Revit instances. Download and extract [AccessibilityReview-Revit2026.zip](../dist/AccessibilityReview-Revit2026.zip?raw=true) to a writable folder.
-2. From PowerShell in that folder, run `.\Install.ps1`. Keep the DLL and Dynamo graph next to the installer script while running it.
-3. Start Revit 2026. The installer registers a per-user `AccessibilityReview.addin` manifest and places the DLL and graph under `%APPDATA%\Autodesk\Revit\Addins\2026\AccessibilityReview`.
+1. Close Revit. Download the [release ZIP for your Revit year](https://github.com/asimkoirala123-gif/revit-accessibility-review/releases/tag/v1.2.0) and extract it to a writable folder.
+2. From PowerShell in the extracted folder, run `.\Install.ps1`. Keep the full `payload` folder next to the installer.
+3. Start the matching Revit version. The installer registers a per-user `AccessibilityReview.addin` manifest and places the add-in under `%APPDATA%\Autodesk\Revit\Addins\<year>\AccessibilityReview`.
 4. The DLL is unsigned. Revit can ask you whether to load it. Use the organization’s normal add-in review process. This add-in has no separate account or activation step.
 
-The build was compiled against Revit 2026.3 and its installed Dynamo for Revit assemblies. The DLL, packaged graph, installer syntax and pure rule tests were checked. Compatibility with other Revit point releases and the installed ribbon button still need live verification. [Autodesk add-in registration](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API/files/Revit_API_Revit_API_Developers_Guide/Introduction/Add_In_Integration/Revit_API_Revit_API_Developers_Guide_Introduction_Add_In_Integration_Add_in_Registration_html.html)
+Each package is compiled against the API for its Revit year. [Autodesk add-in registration](https://help.autodesk.com/cloudhelp/2026/ENU/Revit-API/files/Revit_API_Revit_API_Developers_Guide/Introduction/Add_In_Integration/Revit_API_Revit_API_Developers_Guide_Introduction_Add_In_Integration_Add_in_Registration_html.html)
 
 ## Run a review
 
-1. Open a saved local RVT project. Choose **Add-Ins → Accessibility Review → Check Accessibility**. The button opens the bundled Dynamo graph in **Manual** mode.
-2. Select **Create red review views** and press **Run** to create the Revit plan, 3D and schedule outputs. Choose **False** to write external reports alone.
-3. Pick the jurisdiction, edition, building use and work type, then select **Run review**. Review required-access scope and applicable exceptions before relying on any result.
+1. Open a saved local RVT project. Choose **Add-Ins → Access Review → Access Review**.
+2. Pick the jurisdiction, edition, building use and work type. Leave **Create red review views** checked to create the Revit plan, 3D and schedule outputs, or clear it to write external reports only.
+3. Select **Run review**. Review required-access scope and applicable exceptions before relying on any result.
 4. In the Project Browser, find the **UD Door Ramp** plan and 3D views, and **UD Accessibility Issues** in **Schedules/Quantities**. The schedule is a snapshot of that run. Recheck after editing the model.
 5. Open the `visual-review-runs` folder beside the RVT for the JSON record, CSV findings and HTML and CSV issue schedules. Each result identifies the measurement and limit where available, the relevant source, and the affected elements.
 
-You can also open `Accessibility_Visual_Review.dyn` directly through **Manage → Dynamo** and run it in Manual mode.
+The source repository also contains an optional `Accessibility_Visual_Review.dyn` graph for Dynamo with a compatible CPython 3 engine.
 
 ## Interpret the four outcomes
 
@@ -41,7 +41,7 @@ The screening score is passes divided by determinate checks. Verification covera
 
 ## If the button or outputs are missing
 
-- **Ribbon button missing.** Restart Revit after installing. Confirm the manifest exists in the Revit 2026 per-user add-in folder and the add-in is enabled in **Add-Ins Manager**.
-- **Graph missing.** Re-extract the complete ZIP and reinstall with Revit closed.
+- **Ribbon button missing.** Restart Revit after installing. Confirm the manifest exists in the per-user add-in folder for that Revit year. If your version has **Add-Ins Manager**, check that Access Review is enabled.
+- **Runtime files missing.** Re-extract the complete ZIP and reinstall with Revit closed.
 - **Views or issue schedule missing.** Check the **Create red review views** setting, the run’s confirmed failure count, and `view_error` or `revit_issue_schedule_error` in the JSON report.
 - **Uninstall.** Close Revit, remove the `AccessibilityReview.addin` manifest from the per-user add-in folder, and remove that package’s `AccessibilityReview` subfolder. The RVT keeps previously generated review views and schedules.

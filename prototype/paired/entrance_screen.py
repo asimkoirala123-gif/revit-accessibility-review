@@ -22,7 +22,8 @@ ROLES = ("ramp", "landing", "open_leaf", "stop", "sill")
 
 
 def mm(value):
-    return DB.UnitUtils.ConvertFromInternalUnits(value, DB.UnitTypeId.Millimeters)
+    unit = DB.UnitTypeId.Millimeters if hasattr(DB, "UnitTypeId") else DB.DisplayUnitType.DUT_MILLIMETERS
+    return DB.UnitUtils.ConvertFromInternalUnits(value, unit)
 
 
 def tagged_objects(doc):

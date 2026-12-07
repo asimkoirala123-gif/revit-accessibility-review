@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
@@ -95,10 +96,12 @@ def route_report_html(report):
 def write_route_audit(model):
     report = audit_routes(model)
     root = Path(model.PathName).parent / "route-audit-runs"
-    root.mkdir(exist_ok=True)
+    os.makedirs(str(root), exist_ok=True)
     output = Path(mkdtemp(prefix="audit-", dir=str(root)))
-    (output / "route-audit.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
-    (output / "index.html").write_text(route_report_html(report), encoding="utf-8")
+    with (output / "route-audit.json").open("w", encoding="utf-8") as stream:
+        json.dump(report, stream, indent=2)
+    with (output / "index.html").open("w", encoding="utf-8") as stream:
+        stream.write(route_report_html(report))
     return [[name, row["result"], row["path_mm"]] for name, row in report["routes"].items()] + [
         ["Accessible WC turning disk", report["turning"]["result"], report["turning"]["center_mm"]],
         [report.get("anomaly", ""), str(output / "index.html"), str(output / "route-audit.json")]]
